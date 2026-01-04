@@ -111,6 +111,9 @@ function App() {
           <p className="text-sm sm:text-base text-gray-600">
             Set up board, select pieces, solve!
           </p>
+          <p className="text-xs text-gray-400 mt-1">
+            v{__APP_VERSION__}
+          </p>
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8">
