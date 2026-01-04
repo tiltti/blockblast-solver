@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Piece } from '../types/index';
-import { ALL_PIECES, PIECE_CATEGORIES } from '../data/pieces';
+import { ALL_PIECES } from '../data/pieces';
 
 interface PieceSelectorProps {
   selectedPieces: (Piece | null)[];
@@ -161,7 +161,6 @@ function trimShape(grid: boolean[][]): boolean[][] | null {
 
 export function PieceSelector({ selectedPieces, onPieceSelect }: PieceSelectorProps) {
   const [activeSlot, setActiveSlot] = useState<number | null>(null);
-  const [activeCategory, setActiveCategory] = useState<string>('Lines');
   const [customPiece, setCustomPiece] = useState<Piece | null>(null);
 
   const handleSlotClick = (index: number) => {
@@ -200,18 +199,6 @@ export function PieceSelector({ selectedPieces, onPieceSelect }: PieceSelectorPr
     handlePieceClick(piece);
   };
 
-  // Get pieces for current category
-  const getPiecesForCategory = (): Piece[] => {
-    if (activeCategory === 'All') {
-      return ALL_PIECES;
-    }
-    if (activeCategory === 'Custom') {
-      return customPiece ? [customPiece] : [];
-    }
-    return PIECE_CATEGORIES[activeCategory as keyof typeof PIECE_CATEGORIES] || [];
-  };
-
-  const categories = ['All', ...Object.keys(PIECE_CATEGORIES), 'Custom'];
 
   return (
     <div className="space-y-3 sm:space-y-4">
@@ -259,63 +246,36 @@ export function PieceSelector({ selectedPieces, onPieceSelect }: PieceSelectorPr
             Select piece for slot {activeSlot + 1}
           </h3>
 
-          {/* Category tabs */}
-          <div className="flex flex-wrap gap-1 mb-3">
-            {categories.map((category) => (
+          {/* Pieces grid */}
+          <div className="flex flex-wrap gap-1 sm:gap-2 max-h-48 sm:max-h-64 overflow-y-auto">
+            {ALL_PIECES.map((piece) => (
               <button
-                key={category}
-                onClick={() => setActiveCategory(category)}
-                className={`
-                  px-2 py-1 text-xs rounded transition-colors
-                  ${activeCategory === category
-                    ? category === 'All'
-                      ? 'bg-purple-500 text-white'
-                      : category === 'Custom'
-                        ? 'bg-orange-500 text-white'
-                        : 'bg-blue-500 text-white'
-                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                  }
-                `}
+                key={piece.id}
+                onClick={() => handlePieceClick(piece)}
+                className="p-2 rounded border border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-colors"
+                title={piece.name}
               >
-                {category}
+                <PiecePreview piece={piece} size="small" />
               </button>
             ))}
           </div>
 
           {/* Custom piece creator */}
-          {activeCategory === 'Custom' && (
+          <div className="mt-3 pt-3 border-t border-gray-200">
             <CustomPieceCreator onCreatePiece={handleCustomPieceCreate} />
-          )}
-
-          {/* Pieces grid */}
-          {activeCategory !== 'Custom' && (
-            <div className={`flex flex-wrap gap-1 sm:gap-2 ${activeCategory === 'All' ? 'max-h-48 sm:max-h-64 overflow-y-auto' : ''}`}>
-              {getPiecesForCategory().map((piece) => (
+            {customPiece && (
+              <div className="mt-2">
+                <div className="text-xs text-gray-600 mb-1">Your custom piece:</div>
                 <button
-                  key={piece.id}
-                  onClick={() => handlePieceClick(piece)}
-                  className="p-2 rounded border border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-colors"
-                  title={piece.name}
+                  onClick={() => handlePieceClick(customPiece)}
+                  className="p-2 rounded border border-orange-300 bg-orange-50 hover:border-orange-400 hover:bg-orange-100 transition-colors"
+                  title="Custom piece"
                 >
-                  <PiecePreview piece={piece} size="small" />
+                  <PiecePreview piece={customPiece} size="small" />
                 </button>
-              ))}
-            </div>
-          )}
-
-          {/* Show custom piece if exists and in Custom tab */}
-          {activeCategory === 'Custom' && customPiece && (
-            <div className="mt-3 pt-3 border-t border-gray-200">
-              <div className="text-xs text-gray-600 mb-2">Your custom piece:</div>
-              <button
-                onClick={() => handlePieceClick(customPiece)}
-                className="p-2 rounded border border-orange-300 bg-orange-50 hover:border-orange-400 hover:bg-orange-100 transition-colors"
-                title="Custom piece"
-              >
-                <PiecePreview piece={customPiece} size="small" />
-              </button>
-            </div>
-          )}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>
